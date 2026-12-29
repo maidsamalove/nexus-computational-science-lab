@@ -1,34 +1,41 @@
-# NEXUS 3.0 — Computational Science Platform
+# NEXUS 4.0 — Computational Science Platform
 
-NEXUS is a browser-based educational computational science environment. It combines interactive mathematics, numerical analysis, classical physics models and scientific visualization.
+NEXUS is a browser-based educational computational science environment combining interactive mathematics, numerical analysis, classical physics models and scientific visualization. Version 4.0 adds a dedicated numerical workbench while retaining the earlier modules.
 
-## Modules
-- Symbolic expression operations and polynomial antiderivatives (limited symbolic scope)
+## Existing platform modules
+- Symbolic differentiation and simplification through Math.js; restricted polynomial antiderivatives
 - Interactive 3D surfaces
-- ODE integration and adaptive coupled-system demonstrations
-- Newtonian gravitational mechanics
-- Electric-field and potential visualization
-- Root finding and numerical quadrature
+- Fixed-step RK4 and adaptive Dormand–Prince 5(4) coupled ODE demonstrations
+- Newtonian three-body mechanics using velocity-Verlet stepping
+- Planar electric-field and 3D electric-potential visualization
+- Bisection root finding and composite Simpson quadrature
 - Fourier / spectral analysis
-- Symmetric-matrix eigensolver and derived singular values
+- Symmetric-matrix eigensolver
 - Hamiltonian pendulum simulation with energy diagnostics
 - Explicit finite-difference 2D heat-equation solver
-- Research Core: Dormand–Prince 5(4) integration of the Lorenz system and numerical benchmark checks
+- Lorenz attractor and numerical benchmark checks
+
+## NEXUS 4.0 additions
+1. **Adaptive Simpson quadrature** with recursive refinement, estimated absolute error and evaluation counts.
+2. **Radix-2 Cooley–Tukey FFT and inverse FFT** with power-of-two input validation, one-sided amplitude spectrum and round-trip reconstruction error.
+3. **General real 3×3 SVD** using one-sided Jacobi column orthogonalization, including a Frobenius reconstruction residual. The input matrix need not be symmetric.
+4. **Two-dimensional wave equation** using a centered finite-difference time update, fixed-zero boundaries and an explicit CFL stability check.
+5. **NEXUS 4.0 verification suite** with numerical reference checks for quadrature, FFT reconstruction, SVD reconstruction and the wave CFL condition.
 
 ## Run
 Open `index.html` in a modern browser with an internet connection. Math.js and Plotly are loaded from public CDNs.
 
 ## Numerical scope and limitations
 This is an educational research prototype, not a validated engineering package or general-purpose computer algebra system.
-- The symbolic integration feature handles a restricted polynomial syntax only.
-- The current eigenvalue routine is restricted to real symmetric 3×3 matrices; the reported singular values are derived from eigenvalues of AᵀA.
-- The Fourier module uses a direct discrete Fourier transform, not an optimized FFT.
-- The PDE module currently demonstrates the 2D heat equation with an explicit finite-difference scheme and a stability restriction.
-- Electromagnetic visualizations use idealized point charges and normalized units.
-- Adaptive solvers estimate local error. Users should perform convergence and sensitivity studies for serious work.
+- Symbolic integration remains restricted to polynomial expressions.
+- The original eigenvalue routine remains limited to real symmetric 3×3 matrices. The new SVD routine accepts general real 3×3 matrices.
+- The original Fourier page remains a direct DFT demonstration; the NEXUS 4.0 workbench adds a radix-2 FFT implementation.
+- Heat and wave solvers use finite-difference methods on simple square domains with idealized boundary conditions.
+- Electromagnetic models use idealized point charges and normalized units.
+- Adaptive error estimates are estimates, not guarantees of global accuracy. Perform convergence, conditioning and sensitivity studies before relying on results.
 
 ## Verification
-The Research Core includes benchmark checks for a Dormand–Prince step and Simpson quadrature, plus a matrix trace identity. Passing these checks does not validate every module.
+The Research Core and NEXUS 4.0 workbench contain separate checks. Passing these selected checks does not validate every feature or establish suitability for safety-critical scientific or engineering work.
 
 ## License
 See `LICENSE`.
