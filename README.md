@@ -1,41 +1,35 @@
-# NEXUS 4.0 — Computational Science Platform
+# NEXUS 5.0 — Unified Scientific Computing Environment
 
-NEXUS is a browser-based educational computational science environment combining interactive mathematics, numerical analysis, classical physics models and scientific visualization. Version 4.0 adds a dedicated numerical workbench while retaining the earlier modules.
+NEXUS is a browser-based educational scientific-computing prototype. This upgrade builds on the NEXUS 4.0 source and adds a fifth-generation computational layer.
 
-## Existing platform modules
-- Symbolic differentiation and simplification through Math.js; restricted polynomial antiderivatives
-- Interactive 3D surfaces
-- Fixed-step RK4 and adaptive Dormand–Prince 5(4) coupled ODE demonstrations
-- Newtonian three-body mechanics using velocity-Verlet stepping
-- Planar electric-field and 3D electric-potential visualization
-- Bisection root finding and composite Simpson quadrature
-- Fourier / spectral analysis
-- Symmetric-matrix eigensolver
-- Hamiltonian pendulum simulation with energy diagnostics
-- Explicit finite-difference 2D heat-equation solver
-- Lorenz attractor and numerical benchmark checks
+## NEXUS 5.0 additions
 
-## NEXUS 4.0 additions
-1. **Adaptive Simpson quadrature** with recursive refinement, estimated absolute error and evaluation counts.
-2. **Radix-2 Cooley–Tukey FFT and inverse FFT** with power-of-two input validation, one-sided amplitude spectrum and round-trip reconstruction error.
-3. **General real 3×3 SVD** using one-sided Jacobi column orthogonalization, including a Frobenius reconstruction residual. The input matrix need not be symmetric.
-4. **Two-dimensional wave equation** using a centered finite-difference time update, fixed-zero boundaries and an explicit CFL stability check.
-5. **NEXUS 4.0 verification suite** with numerical reference checks for quadrature, FFT reconstruction, SVD reconstruction and the wave CFL condition.
+- **General symmetric eigensolver:** Jacobi rotations for real symmetric matrices from 2×2 through 8×8, with eigenpair residual and orthogonality diagnostics.
+- **Poisson PDE solver:** five-point finite differences and successive over-relaxation (SOR) for a zero-Dirichlet unit-square problem. Reports the discrete RMS residual and comparison with a manufactured continuous solution.
+- **3D vector-field visualization:** Plotly cone rendering of an idealized two-charge inverse-square field in normalized units.
+- **Symplectic mechanics:** velocity-Verlet integration of a nonlinear pendulum with phase-space and Hamiltonian-drift diagnostics.
+- **Verification suite:** eigensystem residual, Poisson residual, and symplectic energy diagnostic.
 
-## Run
-Open `index.html` in a modern browser with an internet connection. Math.js and Plotly are loaded from public CDNs.
+## Files
 
-## Numerical scope and limitations
-This is an educational research prototype, not a validated engineering package or general-purpose computer algebra system.
-- Symbolic integration remains restricted to polynomial expressions.
-- The original eigenvalue routine remains limited to real symmetric 3×3 matrices. The new SVD routine accepts general real 3×3 matrices.
-- The original Fourier page remains a direct DFT demonstration; the NEXUS 4.0 workbench adds a radix-2 FFT implementation.
-- Heat and wave solvers use finite-difference methods on simple square domains with idealized boundary conditions.
-- Electromagnetic models use idealized point charges and normalized units.
-- Adaptive error estimates are estimates, not guarantees of global accuracy. Perform convergence, conditioning and sensitivity studies before relying on results.
+- `index.html` — application structure and module interfaces
+- `styles.css` — responsive dark scientific interface
+- `app.js` — numerical algorithms and visualization logic
+- `.gitignore` — common local development exclusions
+- `LICENSE` — existing project license
 
-## Verification
-The Research Core and NEXUS 4.0 workbench contain separate checks. Passing these selected checks does not validate every feature or establish suitability for safety-critical scientific or engineering work.
+## Deploy on GitHub Pages
 
-## License
-See `LICENSE`.
+1. Extract this archive.
+2. In the repository, choose **Add file → Upload files**.
+3. Upload and replace `index.html`, `styles.css`, `app.js`, and `README.md`. Keep the existing `LICENSE` and `.gitignore`.
+4. Commit to the `main` branch.
+5. Wait for GitHub Pages to rebuild, then reload the site.
+
+## Dependencies
+
+The application uses Math.js and Plotly.js from jsDelivr CDN. An internet connection is required for these libraries.
+
+## Scientific limitations
+
+This is an educational prototype, not a validated scientific or engineering package. The eigensolver is for real symmetric matrices only. The Poisson solver uses a fixed square grid and zero Dirichlet boundaries. The vector field is an idealized electrostatic model and is not a full Maxwell solver. The mechanics module is a dimensionless pendulum model. Perform independent convergence, stability, conditioning and physical-model validation before relying on results.
