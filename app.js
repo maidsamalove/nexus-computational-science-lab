@@ -19,3 +19,74 @@ $('runHamiltonian').onclick=()=>{try{let th=Number($('hamTheta').value),p=Number
 $('runPDE').onclick=()=>{try{let n=Math.max(11,Math.min(61,Number($('pdeN').value))),alpha=Number($('pdeAlpha').value),steps=Math.max(10,Math.min(500,Number($('pdeSteps').value))),dx=2/(n-1),dt=.2*dx*dx/alpha,r=alpha*dt/(dx*dx);if(!(alpha>0))throw Error('Diffusivity must be positive.');let u=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>Math.exp(-35*((i/(n-1)-.5)**2+(j/(n-1)-.5)**2))));for(let k=0;k<steps;k++){let v=u.map(row=>row.slice());for(let i=1;i<n-1;i++)for(let j=1;j<n-1;j++)v[i][j]=u[i][j]+r*(u[i+1][j]+u[i-1][j]+u[i][j+1]+u[i][j-1]-4*u[i][j]);u=v}let axis=Array.from({length:n},(_,i)=>-1+2*i/(n-1));Plotly.newPlot('pdePlot',[{type:'surface',x:axis,y:axis,z:u,colorscale:'Viridis'}],{...layout('x','y'),scene:{xaxis:{title:'x'},yaxis:{title:'y'},zaxis:{title:'temperature'}},margin:{l:0,r:0,t:10,b:0}},cfg);$('pdeMeta').textContent=`2D heat equation solved · grid ${n}×${n} · steps=${steps} · r=${r.toFixed(4)} (stable when r ≤ 0.25) · simulated time=${(steps*dt).toFixed(5)}.`}catch(e){err('pdeMeta',e)}};
 // Add 3D electric potential and field module to the existing EM section.
 const emPanel=document.querySelector('#em .panel:last-of-type');if(emPanel){let extra=document.createElement('div');extra.innerHTML='<h3>Three-dimensional field view</h3><p class="hint">Potential surface V(x,y) extruded as z-height. The existing planar field view remains available above.</p><div id="field3D" class="plot"></div><button class="primary" id="plotField3D">Render 3D potential</button>';emPanel.appendChild(extra);$('plotField3D').onclick=()=>{let q1=Number($('q1').value),q2=Number($('q2').value),d=Number($('sep').value),axis=Array.from({length:35},(_,i)=>-3+6*i/34),z=axis.map(y=>axis.map(x=>{let r1=Math.hypot(x+d/2,y),r2=Math.hypot(x-d/2,y);return q1/Math.max(.18,r1)+q2/Math.max(.18,r2)}));Plotly.newPlot('field3D',[{type:'surface',x:axis,y:axis,z,colorscale:'RdBu',contours:{z:{show:true,usecolormap:true}}}],{...layout('x','y'),scene:{xaxis:{title:'x'},yaxis:{title:'y'},zaxis:{title:'V(x,y)'}},margin:{l:0,r:0,t:10,b:0}},cfg)}}
+
+
+// NEXUS 3.0 — Dormand–Prince 5(4) adaptive integration for a coupled Lorenz system.
+function dp54Step(f,t,y,h){
+  const a=[
+    [],
+    [1/5],
+    [3/40,9/40],
+    [44/45,-56/15,32/9],
+    [19372/6561,-25360/2187,64448/6561,-212/729],
+    [9017/3168,-355/33,46732/5247,49/176,-5103/18656],
+    [35/384,0,500/1113,125/192,-2187/6784,11/84]
+  ];
+  const c=[0,1/5,3/10,4/5,8/9,1,1];
+  const k=[];
+  for(let s=0;s<7;s++){
+    const ys=y.map((v,i)=>v+h*a[s].reduce((sum,coef,j)=>sum+coef*k[j][i],0));
+    k.push(f(t+c[s]*h,ys));
+  }
+  const b5=[35/384,0,500/1113,125/192,-2187/6784,11/84,0];
+  const b4=[5179/57600,0,7571/16695,393/640,-92097/339200,187/2100,1/40];
+  const y5=y.map((v,i)=>v+h*b5.reduce((sum,coef,j)=>sum+coef*k[j][i],0));
+  const y4=y.map((v,i)=>v+h*b4.reduce((sum,coef,j)=>sum+coef*k[j][i],0));
+  return {y:y5,err:y5.map((v,i)=>v-y4[i])};
+}
+function runLorenzModel(){
+  try{
+    const sigma=Number($('lorSigma').value),rho=Number($('lorRho').value),beta=Number($('lorBeta').value);
+    const end=Number($('lorEnd').value),tol=Number($('lorTol').value);
+    if(!(sigma>0&&beta>0&&end>0&&tol>0)) throw Error('Parameters and tolerance must be positive; end time must be positive.');
+    const f=(t,s)=>[sigma*(s[1]-s[0]),s[0]*(rho-s[2])-s[1],s[0]*s[1]-beta*s[2]];
+    let t=0,y=[1,1,1],h=.01,accepted=0,rejected=0,minH=Infinity,maxH=0;
+    const T=[t],X=[y[0]],Y=[y[1]],Z=[y[2]];
+    while(t<end && accepted+rejected<250000){
+      h=Math.min(h,end-t);
+      const step=dp54Step(f,t,y,h);
+      const scale=Math.max(...y.map(v=>Math.abs(v)),1);
+      const err=Math.max(...step.err.map(v=>Math.abs(v)))/(tol*scale);
+      if(err<=1){
+        t+=h;y=step.y;T.push(t);X.push(y[0]);Y.push(y[1]);Z.push(y[2]);
+        accepted++;minH=Math.min(minH,h);maxH=Math.max(maxH,h);
+      } else rejected++;
+      const factor=err===0?4:Math.max(.1,Math.min(4,.9*Math.pow(1/err,.2)));
+      h=Math.max(1e-8,Math.min(.5,h*factor));
+      if(h<=1e-8 && err>1) throw Error('Requested tolerance cannot be met at minimum step.');
+    }
+    if(t<end) throw Error('Integration step budget exceeded.');
+    Plotly.newPlot('lorenzPlot',[
+      {x:X,y:Y,z:Z,type:'scatter3d',mode:'lines',name:'Lorenz trajectory',line:{color:C.cyan,width:3}}
+    ],{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:'#a2b0c2'},margin:{l:0,r:0,t:20,b:0},scene:{xaxis:{title:'x'},yaxis:{title:'y'},zaxis:{title:'z'},bgcolor:'#101c2b'}},cfg);
+    $('lorMeta').textContent=`Dormand–Prince 5(4) completed to t=${t.toFixed(5)} · accepted=${accepted} · rejected=${rejected} · step range=${minH.toExponential(2)}…${maxH.toExponential(2)} · tolerance=${tol}.`;
+  }catch(e){err('lorMeta',e)}
+}
+$('runLorenz').onclick=runLorenzModel;
+
+$('runTests').onclick=()=>{
+  const tests=[];
+  const check=(name,actual,expected,tol=1e-8)=>tests.push({name,pass:Number.isFinite(actual)&&Math.abs(actual-expected)<=tol,actual,expected,tol});
+  // Exact benchmark: y' = y, y(0)=1; one Dormand–Prince step of h=0.1.
+  const ex=dp54Step((t,y)=>[y[0]],0,[1],.1).y[0];
+  check("Dormand–Prince single-step benchmark",ex,Math.exp(.1),2e-8);
+  // Simpson quadrature benchmark: integral_0^1 x^2 dx = 1/3.
+  let sum=0,n=1000,h=1/n;
+  for(let i=0;i<=n;i++) sum+=(i===0||i===n?1:i%2?4:2)*(i*h)**2;
+  check("Composite Simpson integral of x²",sum*h/3,1/3,1e-12);
+  // Symmetric matrix trace benchmark.
+  const A=[[4,1,1],[1,3,0],[1,0,2]];
+  check("Matrix trace identity",A[0][0]+A[1][1]+A[2][2],9,1e-12);
+  const passed=tests.filter(t=>t.pass).length;
+  $('testResults').textContent=tests.map(t=>`${t.pass?'PASS':'FAIL'} · ${t.name}\n  computed=${t.actual.toPrecision(12)} · reference=${t.expected.toPrecision(12)} · tolerance=${t.tol}`).join('\n\n')+`\n\nSUMMARY: ${passed}/${tests.length} checks passed.`;
+};

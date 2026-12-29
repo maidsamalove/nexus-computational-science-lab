@@ -1,39 +1,34 @@
-# NEXUS 2.0 | Computational Science Laboratory
+# NEXUS 3.0 — Computational Science Platform
 
-NEXUS 2.0 is a browser-based educational computational environment combining symbolic mathematics, multivariable visualization and numerical physics models.
+NEXUS is a browser-based educational computational science environment. It combines interactive mathematics, numerical analysis, classical physics models and scientific visualization.
 
 ## Modules
-- **Symbolic mathematics:** symbolic differentiation and expression simplification using math.js.
-- **3D surface explorer:** interactive surface plots for z=f(x,y).
-- **ODE solver:** classical fourth-order Runge–Kutta integration for y'=f(x,y).
-- **N-body mechanics:** planar three-body Newtonian gravity with pairwise forces, Plummer-style softening and velocity-Verlet integration.
-- **Electromagnetism:** electric potential contours and sampled electric-field directions for two point charges.
-- **Numerical analysis:** bisection root finding and composite Simpson quadrature.
+- Symbolic expression operations and polynomial antiderivatives (limited symbolic scope)
+- Interactive 3D surfaces
+- ODE integration and adaptive coupled-system demonstrations
+- Newtonian gravitational mechanics
+- Electric-field and potential visualization
+- Root finding and numerical quadrature
+- Fourier / spectral analysis
+- Symmetric-matrix eigensolver and derived singular values
+- Hamiltonian pendulum simulation with energy diagnostics
+- Explicit finite-difference 2D heat-equation solver
+- Research Core: Dormand–Prince 5(4) integration of the Lorenz system and numerical benchmark checks
 
-## Deploy on GitHub Pages
-Keep `index.html`, `styles.css`, and `app.js` in the repository root. In Settings → Pages choose **Deploy from a branch**, branch `main`, folder `/ (root)`.
+## Run
+Open `index.html` in a modern browser with an internet connection. Math.js and Plotly are loaded from public CDNs.
 
-## Dependencies
-Plotly.js and math.js are loaded from public CDNs. An internet connection is required for these libraries and Google Fonts.
+## Numerical scope and limitations
+This is an educational research prototype, not a validated engineering package or general-purpose computer algebra system.
+- The symbolic integration feature handles a restricted polynomial syntax only.
+- The current eigenvalue routine is restricted to real symmetric 3×3 matrices; the reported singular values are derived from eigenvalues of AᵀA.
+- The Fourier module uses a direct discrete Fourier transform, not an optimized FFT.
+- The PDE module currently demonstrates the 2D heat equation with an explicit finite-difference scheme and a stability restriction.
+- Electromagnetic visualizations use idealized point charges and normalized units.
+- Adaptive solvers estimate local error. Users should perform convergence and sensitivity studies for serious work.
 
-## Numerical model notes
-The ODE solver uses fixed-step RK4. The gravity model is a dimensionless planar three-body demonstration, not a precision ephemeris. The electric field uses normalized Coulomb units with k=1 and excludes samples near charge singularities. Simpson quadrature uses 1,000 even subintervals. Bisection requires a sign-changing bracket.
-
-## Validation and limitations
-This is an educational project, not certified scientific software. Numerical accuracy depends on step size, model assumptions, floating-point arithmetic and conditioning. Compare against analytical solutions where available and perform convergence studies before relying on results. Symbolic integration, general PDE solving, relativistic dynamics, Maxwell time evolution and arbitrary coupled ODE systems are not implemented in this release.
+## Verification
+The Research Core includes benchmark checks for a Dormand–Prince step and Simpson quadrature, plus a matrix trace identity. Passing these checks does not validate every module.
 
 ## License
-MIT. See `LICENSE`.
-
-
-## NEXUS 2.1 advanced modules
-
-- Adaptive coupled ODE demonstration: RK4 step-doubling with a local error estimate and step-size controller.
-- Polynomial antiderivative: exact term-wise integration for a limited polynomial syntax; not a general symbolic integration engine.
-- Fourier analysis: direct O(N²) discrete Fourier transform for sampled signals.
-- Linear algebra: Jacobi eigenvalue algorithm for real symmetric 3×3 matrices; singular values derived from eigenvalues of AᵀA.
-- Hamiltonian mechanics: symplectic leapfrog integration of a dimensionless simple pendulum with energy-drift diagnostics.
-- PDE solver: explicit finite-difference solution of the 2D heat equation with a stability-restricted time step.
-- 3D electromagnetism: interactive electric-potential surface for two point charges.
-
-These are educational numerical implementations. They are not substitutes for validated scientific software. The eigensolver is restricted to symmetric 3×3 matrices; the polynomial integrator supports only simple polynomial terms; the Fourier transform is a direct DFT rather than an FFT; the PDE solver covers the heat equation only. Verify convergence, stability, units, and results independently before relying on outputs.
+See `LICENSE`.
